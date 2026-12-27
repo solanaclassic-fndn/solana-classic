@@ -24,7 +24,7 @@ python3 -IBS classic-check.py observe
 
 This command contacts solanaclassic.io. It checks the network genesis, observes finalized progress and looks up at most four distinct recent vote receipts. A valid receipt from another validator allows the search to continue. A conflicting or malformed receipt stops the check. A pass requires the expected validator, matching vote program, finalized slot and ordered Tower history.
 
-The output includes the public transaction link, the root, the latest voted slot and the slot that recorded the vote. The feed and transaction endpoint share one service. This is a consistency check of what that service reports. It cannot establish local replay, continuous uptime or independent control.
+The output includes the public transaction link, the root, the latest voted slot and the slot that recorded the vote. [Read a vote receipt](VOTES.md) explains why those three slots differ. The feed and transaction endpoint share one service. This is a consistency check of what that service reports. It cannot establish local replay, continuous uptime or independent control.
 
 ## Check a host or an archive
 
