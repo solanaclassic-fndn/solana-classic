@@ -146,6 +146,8 @@ def compare(left: Observation, right: Observation) -> tuple[int, dict]:
         "rightFinalizedSlot": right.head,
         "headGap": abs(left.head - right.head),
         "sharedSlots": len(shared),
+        "leftOnlySlots": len(left.blocks) - len(shared),
+        "rightOnlySlots": len(right.blocks) - len(shared),
         "matchingBlocks": len(matches),
         "highestMatch": matches[-1] if matches else None,
         "matchingSkipped": skipped,

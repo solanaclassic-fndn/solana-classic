@@ -45,10 +45,41 @@ class Comparison(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(data, {
             "status": "match", "sharedSlots": 3, "matchingBlocks": 2,
+            "leftOnlySlots": 1, "rightOnlySlots": 1,
             "matchingSkipped": 1, "highestMatch": 102,
             "headGap": 2, "leftFinalizedSlot": 105, "rightFinalizedSlot": 103,
             "hashMismatches": [], "skipConflicts": [],
         })
+
+    def test_left_only_slot(self):
+        self.right["blocks"].pop()
+        _, result = self.result()
+        self.assertEqual((result["leftOnlySlots"], result["rightOnlySlots"]), (1, 0))
+
+    def test_right_only_slot(self):
+        self.left["blocks"].pop()
+        _, result = self.result()
+        self.assertEqual((result["leftOnlySlots"], result["rightOnlySlots"]), (0, 1))
+
+    def test_identical_coverage(self):
+        self.left["blocks"].pop()
+        self.right["blocks"].pop()
+        _, result = self.result()
+        self.assertEqual((result["leftOnlySlots"], result["rightOnlySlots"]), (0, 0))
+
+    def test_unshared_skip_is_not_a_match_or_conflict(self):
+        for side, expected in (("left", (1, 0)), ("right", (0, 1))):
+            with self.subTest(side=side):
+                left, right = sample("left"), sample("right")
+                left["blocks"].pop()
+                right["blocks"].pop()
+                missing = right if side == "left" else left
+                del missing["blocks"][1]  # Only the other node reports a skip at 101.
+                code, result = compare(observation(left), observation(right))
+                self.assertEqual((result["leftOnlySlots"], result["rightOnlySlots"]), expected)
+                self.assertEqual((code, result["status"]), (0, "match"))
+                self.assertEqual(result["matchingSkipped"], 0)
+                self.assertEqual(result["skipConflicts"], [])
 
     def test_fork_not_hidden_by_later_match(self):
         code, data = invoke("examples/left.json", "examples/fork.json")
@@ -81,6 +112,7 @@ class Comparison(unittest.TestCase):
         code, result = self.result()
         self.assertEqual((code, result["status"]), (3, "no_overlap"))
         self.assertEqual(result["sharedSlots"], 0)
+        self.assertEqual((result["leftOnlySlots"], result["rightOnlySlots"]), (4, 1))
 
     def test_distinct_nodes(self):
         code, result = invoke("examples/left.json", "examples/left.json")

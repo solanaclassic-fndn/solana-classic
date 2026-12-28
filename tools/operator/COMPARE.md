@@ -11,7 +11,7 @@ python3 -IBS classic-compare.py examples/left.json examples/right.json
 python3 -IBS classic-compare.py examples/left.json examples/fork.json
 ```
 
-The first pair agrees at slots 100 and 102. Both report a skip at 101. Their finalized heads differ by two slots. The second pair disagrees at 100, even though both report the same hash at 102. The second command deliberately exits with code 1. All example identities and block observations are synthetic.
+The first pair agrees at slots 100 and 102. Both report a skip at 101. Only the left sample reports slot 105 and only the right sample reports slot 103, so each sample has one exclusive slot. Their finalized heads differ by two slots. The second pair disagrees at 100, even though both report the same hash at 102. The second command deliberately exits with code 1. All example identities and block observations are synthetic.
 
 ## Prepare observations
 
@@ -27,11 +27,13 @@ Export the following fields into one UTF-8 JSON file per node, following [the sa
 | `blocks` | A strictly increasing array of slot observations, each in one of the two forms below |
 
 - For a finalized block, use `{"slot":100,"blockhash":"8hjRUoRFsagm78XRrdqPycsSzznuafNgy79FKB6HvN1N"}`. Use the requested slot and `result.blockhash` from `getBlock` at finalized commitment. Request `transactionDetails` set to `none` and `rewards` set to `false` to minimize returned data.
-- For an independently confirmed skipped slot, use `{"slot":101,"skipped":true}`. A missing response, `null`, a pruned block or an RPC error cannot establish a skip. Omit unknown slots or repeat the observation. Missing slots are ignored.
+- For an independently confirmed skipped slot, use `{"slot":101,"skipped":true}`. A missing response, `null`, a pruned block or an RPC error cannot establish a skip. Omit unknown slots or repeat the observation.
 
 Each file must be a regular file of at most 1 MiB with 1 to 4,096 rows. Symlink inputs, extra or duplicate fields, duplicate slots, rows above the finalized head, and non-integer or out-of-range slots are rejected. Slots are unsigned 64-bit integers. The two identities must differ. Every identity and block hash must decode to exactly 32 bytes in Base58.
 
 ## Interpret the result
+
+Only shared slots affect the comparison status. `leftOnlySlots` and `rightOnlySlots` count slots reported by just the left or right sample, respectively. A confirmed skip counts as a reported slot. If the other sample has no entry for that slot, it contributes neither a matching skip nor a conflict. Slots absent from both samples are never counted.
 
 The checker compares the intersection of the reported slots. It returns one JSON object on standard output and signals the outcome with an exit code.
 
