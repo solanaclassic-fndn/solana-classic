@@ -34,6 +34,16 @@ Run the host screen as an unprivileged user on x86-64 Linux with cgroup v2. Repl
 python3 -IBS classic-check.py host .
 ```
 
+The second line of the output says what sets the CPU and memory limits, without printing paths or hostnames.
+
+| Limit | Meaning |
+| --- | --- |
+| `host` | The machine itself. A larger server is needed to raise it. |
+| `cgroup v2` | A quota on this process or on any group above it, such as a container or service limit. |
+| `CPU affinity` | The process may use only some of the CPUs. `taskset` or a cpuset can cause this. |
+
+If several apply, the line names the lowest. A quota equal to the host's own capacity is reported as `host`. This line is informational and does not change the checks or the exit code.
+
 A pass covers initial rehearsal resources only. Confirm storage performance, clock synchronization, bandwidth and full production requirements separately. If you already have the official Agave 3.0.14 Linux x86-64 archive, verify the file without extracting or running it.
 
 ```sh

@@ -36,6 +36,8 @@ def host(directory):
              if line.startswith("flags")]
     cpu = float(len(os.sched_getaffinity(0)))
     ram = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    cpu_from = "host" if cpu >= (os.cpu_count() or cpu) else "CPU affinity"
+    ram_from = "host"
     root = Path("/sys/fs/cgroup")
     group = Path("/proc/self/cgroup").read_text().strip()
     require(group.startswith("0::/") and "\n" not in group and (root/"cgroup.controllers").is_file(),
@@ -45,12 +47,12 @@ def host(directory):
     while here != root.parent:
         if (here/"cpu.max").exists():
             quota, period = (here/"cpu.max").read_text().split()
-            if quota != "max":
-                cpu = min(cpu, int(quota) / int(period))
+            if quota != "max" and int(quota) / int(period) < cpu:
+                cpu, cpu_from = int(quota) / int(period), "cgroup v2"
         if (here/"memory.max").exists():
             limit = (here/"memory.max").read_text().strip()
-            if limit != "max":
-                ram = min(ram, int(limit))
+            if limit != "max" and int(limit) < ram:
+                ram, ram_from = int(limit), "cgroup v2"
         here = here.parent
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     free = shutil.disk_usage(directory).free
@@ -63,6 +65,7 @@ def host(directory):
         "Open file hard limit of 1,000,000": hard == resource.RLIM_INFINITY or hard >= 1000000,
     }
     print(f"CPU {cpu:g} | RAM {ram // GIB} GiB | free {free // GIB} GiB | files {soft}/{hard}")
+    print(f"CPU limit: {cpu_from} | RAM limit: {ram_from}")
     for name, ok in checks.items():
         print("OK  " if ok else "FAIL", name)
     require(all(checks.values()), "Review the failed checks before applying.")
