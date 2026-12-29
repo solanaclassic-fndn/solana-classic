@@ -2,6 +2,7 @@
 """Solana Classic operator checks. No keys, ledger writes, transactions or daemon startup."""
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import platform
@@ -201,7 +202,8 @@ def main():
     except ValueError as e:
         print("Check failed.", str(e) if type(e) is ValueError else "Invalid response.", file=sys.stderr)
         return 1
-    except (OSError, KeyError, TypeError, AttributeError, ArithmeticError):
+    except (OSError, KeyError, TypeError, AttributeError, ArithmeticError,
+            http.client.HTTPException, RecursionError):
         print("Could not complete check. Check the host or retry later.", file=sys.stderr)
         return 1
     return 0

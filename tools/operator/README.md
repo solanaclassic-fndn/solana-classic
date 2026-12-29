@@ -26,6 +26,8 @@ This command contacts solanaclassic.io. It checks the network genesis, observes 
 
 The output includes the public transaction link, the root, the latest voted slot and the slot that recorded the vote. The feed and transaction endpoint share one service. This is a consistency check of what that service reports. It cannot establish local replay, continuous uptime or independent control.
 
+If the service returns a malformed HTTP response or JSON nested too deeply to parse, the command prints one error line and exits with code 1.
+
 ## Check a host or an archive
 
 Run the host screen as an unprivileged user on x86-64 Linux with cgroup v2. Replace the dot with an existing path on the filesystem you plan to use.

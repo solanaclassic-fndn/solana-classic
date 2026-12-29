@@ -1,9 +1,10 @@
 """Exercise public vote observation offline. All responses are synthetic."""
+import http.client
 import importlib.util
 import io
 import json
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -133,6 +134,46 @@ class ObserveTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             self.observe(sample([vote(), vote(1)]) + [TimeoutError(), receipt(1)])
         self.assertEqual(self.lookups, [vote()["signature"]])
+
+
+class ObserveErrorTests(unittest.TestCase):
+    """Malformed responses must end in one error line, not a traceback."""
+
+    def run_main(self, raw=None, error=None):
+        class Response(io.BytesIO):
+            def read(self, size=-1):
+                if error is not None:
+                    raise error
+                return super().read(size)
+
+        def reply(request, timeout):
+            if isinstance(raw, Exception):
+                raise raw
+            return Response(raw)
+
+        stderr = io.StringIO()
+        with patch.object(check.sys, "argv", ["classic-check.py", "observe"]), \
+                patch.object(check.urllib.request, "build_opener") as opener, \
+                patch.object(check.time, "sleep"), redirect_stdout(io.StringIO()), \
+                redirect_stderr(stderr):
+            opener.return_value.open.side_effect = reply
+            code = check.main()
+        return code, stderr.getvalue()
+
+    def assert_one_error_line(self, code, stderr):
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", stderr)
+        self.assertEqual(stderr.splitlines(),
+                         ["Could not complete check. Check the host or retry later."])
+
+    def test_bad_status_line_prints_one_error_line(self):
+        self.assert_one_error_line(*self.run_main(error=http.client.BadStatusLine("garbage")))
+
+    def test_truncated_chunked_response_prints_one_error_line(self):
+        self.assert_one_error_line(*self.run_main(error=http.client.IncompleteRead(b"")))
+
+    def test_deeply_nested_json_prints_one_error_line(self):
+        self.assert_one_error_line(*self.run_main(raw=b"[" * 200_000 + b"]" * 200_000))
 
 
 if __name__ == "__main__":
