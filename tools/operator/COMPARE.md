@@ -48,7 +48,7 @@ The checker compares the intersection of the reported slots. It returns one JSON
 
 On a disagreement, stop the onboarding decision and verify the data at the source. A `fork` result describes conflicting input. Incorrect exports, stale sources or mistaken identity can also cause it. Preserve evidence privately and repeat the same finalized queries independently. Never reset either ledger based on this comparison.
 
-For replay progress, compare several fresh pairs over time. Check whether both heads and the highest common matching block advance and whether the gap shrinks. A single match can be old. These files are unsigned observations and cannot establish operator independence, continuous sync, validator health or voting eligibility.
+For replay progress, compare several fresh pairs over time. Check whether both heads and the highest common matching block advance and whether the gap shrinks. A single match can be old. [The progress checker](PROGRESS.md) does this for three or more rounds. These files are unsigned observations and cannot establish operator independence, continuous sync, validator health or voting eligibility.
 
 ## Run the offline tests
 
