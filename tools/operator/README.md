@@ -16,6 +16,8 @@ python3 -IBS classic-compare.py examples/left.json examples/fork.json
 
 The second command should exit with code 1. The mismatch at slot 100 still matters even though the later block matches. The examples use synthetic data. See [the format and exit codes](COMPARE.md) to compare your own observations.
 
+One matching block can be old. To see whether a node keeps up, [compare several rounds](PROGRESS.md) with `classic-progress.py`.
+
 ## Check a public vote
 
 ```sh
