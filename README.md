@@ -36,6 +36,7 @@ Open [localhost on port 4277](http://127.0.0.1:4277). The first run downloads th
 | Path | Contents |
 | --- | --- |
 | [Operator tools](tools/operator) | Host checks, vote observation and offline finalized block comparisons |
+| [Satellite payment model](tools/satellite) | Offline model of a lost receipt, a relay restart and a retry |
 | [Web client](apps/web/harbor/src) | Wallet screens, markets, launchpad, bridge, explorer and Studio |
 | [HTTP routes](apps/web/harbor/release/api) | Client requests to the network, bridge and market services |
 | [Swap handler](apps/api/src/solc-swap-api.ts) | SOL and SOLC quote and transaction handling |
