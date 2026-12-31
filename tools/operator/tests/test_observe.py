@@ -129,6 +129,18 @@ class ObserveTests(unittest.TestCase):
                 self.assertEqual(self.lookups, [vote()["signature"]])
                 self.assertNotIn("/explorer/", self.output.getvalue())
 
+    def test_vote_example_in_votes_md(self):
+        row = {**vote(), "slot": 432}
+
+        def recorded(voted):
+            return {**row, "payer": check.IDENTITY, "programs": [check.VOTE],
+                    "tower": {"root": 400, "lockouts": [{"slot": 430}, {"slot": voted}]}}
+
+        self.assertEqual(check.verify_receipt(row, recorded(431)), (400, 431))
+        for voted in (432, 433):
+            with self.subTest(voted=voted), self.assertRaisesRegex(ValueError, "Tower history"):
+                check.verify_receipt(row, recorded(voted))
+
     def test_network_error_stops_observation(self):
         with self.assertRaises(TimeoutError):
             self.observe(sample([vote(), vote(1)]) + [TimeoutError(), receipt(1)])
