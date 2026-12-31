@@ -12,7 +12,7 @@ export function TowerVote({ instructions, slot }: { instructions: Instruction[];
   )?.parsed?.info?.towerSync
   const votes = tower?.lockouts
   const latest = votes?.at(-1)?.slot
-  if (!votes?.length || typeof latest !== 'number' || !Number.isSafeInteger(latest) || latest > slot)
+  if (!votes?.length || typeof latest !== 'number' || !Number.isSafeInteger(latest) || latest >= slot)
     return null
   const gap = slot - latest
   return (
@@ -33,11 +33,7 @@ export function TowerVote({ instructions, slot }: { instructions: Instruction[];
       </div>
       <p>
         The ledger recorded this vote{' '}
-        {gap === 0
-          ? 'in the same slot'
-          : gap === 1
-            ? 'one slot later'
-            : gap.toLocaleString('en-US') + ' slots later'}
+        {gap === 1 ? 'one slot later' : gap.toLocaleString('en-US') + ' slots later'}
         . The root marks the history the validator has committed to.
       </p>
       <details>
