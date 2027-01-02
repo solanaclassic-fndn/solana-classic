@@ -30,6 +30,12 @@ def sample(rows):
 
 
 class ObserveTests(unittest.TestCase):
+    def test_import_without_unix_resource_module(self):
+        with patch.dict("sys.modules", {"resource": None}):
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        self.assertTrue(callable(module.observe))
+
     def setUp(self):
         self.lookups = []
         self.output = io.StringIO()

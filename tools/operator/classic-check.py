@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 import platform
-import resource
 import shutil
 import sys
 import time
@@ -30,6 +29,8 @@ def require(condition, message):
 def host(directory):
     require(platform.system() == "Linux" and platform.machine() == "x86_64",
             "Use a dedicated x86_64 Linux server.")
+    import resource
+
     require(directory.is_dir() and os.access(directory, os.W_OK | os.X_OK),
             "Select an existing writable data directory.")
     flags = [set(line.split()) for line in Path("/proc/cpuinfo").read_text().splitlines()
